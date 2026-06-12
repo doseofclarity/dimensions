@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Dimensions of Maternal Development – MCN Review</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        .transition-all { transition: all 0.3s ease; }
+        .recall-mode .reveal-text {
+            background-color: #cbd5e1;
+            color: transparent;
+            border-radius: 0.375rem;
+            padding: 0 0.25rem;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+            box-shadow: inset 0 0 0 1px #94a3b8;
+        }
+        .recall-mode .reveal-text:hover,
+        .recall-mode .reveal-text.revealed {
+            background-color: #fbcfe8;
+            color: #1e293b;
+            box-shadow: none;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #ec4899; border-radius: 8px; }
+        .content-section { animation: fade 0.3s ease; }
+        @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .quiz-feedback-correct { background-color: #dcfce7; border-left: 4px solid #22c55e; }
+        .quiz-feedback-wrong { background-color: #fee2e2; border-left: 4px solid #ef4444; }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { maternal: { light: '#fdf2f8', DEFAULT: '#ec4899', dark: '#be185d' } } } }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 h-screen flex flex-col md:flex-row font-sans text-slate-800 overflow-hidden">
+
+    <!-- Mobile Header -->
+    <div class="md:hidden bg-maternal-dark text-white p-4 flex justify-between items-center shadow-md z-30 shrink-0">
+        <button onclick="toggleMobileMenu()" class="text-white focus:outline-none z-40">
+            <i class="fa-solid fa-bars text-2xl"></i>
+        </button>
+        <h1 class="font-bold text-lg absolute left-1/2 transform -translate-x-1/2 pointer-events-none">
+            <i class="fa-solid fa-heart mr-2"></i> Maternal Development
+        </h1>
+        <div class="w-8"></div>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <nav id="sidebar" class="hidden md:flex flex-col w-full md:w-80 bg-white shadow-2xl h-full absolute md:relative z-30 transition-transform duration-300 shrink-0 border-r border-slate-200">
+        <div class="p-6 bg-gradient-to-br from-maternal-dark to-maternal text-white hidden md:block shrink-0">
+            <h1 class="font-black text-2xl tracking-wide"><i class="fa-solid fa-female mr-2"></i> Maternal Development</h1>
+            <p class="text-sm text-slate-200 mt-1 font-medium">7 Dimensions · MCN · Antepartum Psychology</p>
+        </div>
+        <div class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1 text-sm font-medium">
+                <li><button onclick="showSection('home')" id="btn-home" class="nav-btn w-full text-left px-6 py-3 bg-maternal-light text-maternal-dark border-r-4 border-maternal-dark transition-colors"><i class="fa-solid fa-house w-6 nav-icon"></i><i class="fa-solid fa-lock w-6 hidden text-slate-400"></i> Home / Start</button></li>
+                <li><button onclick="showSection('dimensions')" id="btn-dimensions" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-list w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> The 7 Dimensions</button></li>
+                <li><button onclick="showSection('nursing')" id="btn-nursing" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-user-nurse w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Nursing Role & Support</button></li>
+                <li><button onclick="showSection('mnemonics')" id="btn-mnemonics" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors border-t border-slate-200 mt-2 locked-section"><i class="fa-solid fa-brain w-6 text-maternal nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Mnemonics & Summary</button></li>
+                <li><button onclick="showSection('final_quiz_sec')" id="btn-final_quiz_sec" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-graduation-cap w-6 text-amber-500 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Final Exam (20 Items)</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="flex-1 h-full overflow-y-auto bg-slate-100 relative w-full">
+        <!-- Active recall toggle -->
+        <div class="fixed top-16 md:top-4 right-4 md:right-8 z-40 flex items-center bg-white/90 backdrop-blur px-4 py-3 rounded-full shadow-lg border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors" onclick="toggleRecallMode()">
+            <span class="mr-3 text-sm font-bold text-slate-700 hidden md:inline"><i class="fa-solid fa-brain text-maternal mr-1"></i> Active Recall</span>
+            <span class="mr-3 text-sm font-bold text-slate-700 md:hidden"><i class="fa-solid fa-brain text-maternal"></i></span>
+            <button id="recall-toggle" class="w-12 h-6 bg-slate-300 rounded-full relative transition-colors duration-300 focus:outline-none shadow-inner pointer-events-none">
+                <div id="recall-knob" class="w-5 h-5 bg-white rounded-full absolute top-0.5 left-0.5 transition-transform duration-300 shadow"></div>
+            </button>
+        </div>
+
+        <div class="p-4 md:p-8 max-w-5xl mx-auto pb-32">
+            <!-- HOME SECTION -->
+            <section id="home" class="content-section flex flex-col items-center justify-center min-h-[80vh] text-center block">
+                <div class="bg-gradient-to-br from-slate-800 to-maternal-dark text-white rounded-3xl shadow-2xl p-10 md:p-16 w-full relative overflow-hidden">
+                    <div class="absolute top-0 right-0 -mt-10 -mr-10 text-white opacity-5 pointer-events-none"><i class="fa-solid fa-child-reaching text-[20rem]"></i></div>
+                    <div class="relative z-10">
+                        <div class="bg-white/10 backdrop-blur-sm inline-block p-4 rounded-full text-maternal-light mb-6 shadow-sm border border-white/20">
+                            <i class="fa-solid fa-heart-circle-plus text-5xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-300 mb-2 uppercase tracking-widest">Maternal & Child Health Nursing</h3>
+                        <h1 class="text-4xl md:text-6xl font-black text-white mb-6 leading-tight drop-shadow-md">Dimensions of<br>Maternal Development</h1>
+                        <div class="bg-white/10 backdrop-blur inline-block px-6 py-3 rounded-full mb-10 border border-white/20">
+                            <p class="text-lg text-white font-medium">Psychological & emotional growth during pregnancy</p>
+                        </div>
+                        <button onclick="unlockFirstSection()" class="bg-slate-600 hover:bg-slate-500 text-white font-black py-4 px-10 rounded-full shadow-xl transition-transform hover:scale-105 text-lg flex items-center mx-auto focus:outline-none">
+                            Begin Module <i class="fa-solid fa-arrow-right ml-3"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7 Dimensions Section -->
+            <section id="dimensions" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-2 border-b-2 border-maternal pb-3"><i class="fa-solid fa-list text-maternal mr-4"></i> The 7 Dimensions of Maternal Development</h2>
+                    <p class="text-slate-600 mb-6">Based on classic maternal role attainment theory (Rubin, Lederman) – each dimension influences adaptation to motherhood.</p>
+                    
+                    <div class="space-y-5">
+                        <div class="bg-slate-50 p-5 rounded-xl border-l-8 border-maternal">
+                            <h3 class="font-black text-xl text-maternal-dark">1️⃣ Acceptance of the Pregnancy 🤰</h3>
+                            <p><strong>Definition:</strong> Emotional acknowledgment and coming to terms with being pregnant.</p>
+                            <p><strong>Key Points:</strong> Planned vs unplanned, social support, readiness. <span class="reveal-text">Enhances maternal-fetal bonding</span>.</p>
+                            <p><strong>Nursing Role:</strong> Encourage open discussion of feelings, provide reassurance and information.</p>
+                        </div>
+                        <div class="bg-slate-50 p-5 rounded-xl border-l-8 border-maternal">
+                            <h3 class="font-black text-xl text-maternal-dark">2️⃣ Motivation & Preparation for Motherhood 📚🍼</h3>
+                            <p><strong>Definition:</strong> Readiness and willingness to assume the maternal role.</p>
+                            <p><strong>Activities:</strong> Attending prenatal classes, learning newborn care, planning postpartum support.</p>
+                            <p><strong>Nursing Role:</strong> Provide education tailored to mother's needs; promote self-care and planning.</p>
+                        </div>
+                        <div class="bg-slate-50 p-5 rounded-xl border-l-8 border-maternal">
+                            <h3 class="font-black text-xl text-maternal-dark">3️⃣ Relationship with Husband/Partner 💑</h3>
+                            <p><strong>Definition:</strong> Emotional and practical support between mother and partner.</p>
+                            <p><strong>Key Points:</strong> Pregnancy may increase closeness or tension; partner involvement improves coping.</p>
+                            <p><strong>Nursing Role:</strong> Encourage partner attendance in prenatal visits; promote communication and shared decision-making.</p>
+                        </div>
+                        <div class="bg-slate-50 p-5 rounded-xl border-l-8 border-maternal">
+                            <h3 class="font-black text-xl text-maternal-dark">4️⃣ Relationship with Her Own Mother 👩‍👧</h3>
+                            <p><strong>Definition:</strong> Connection with maternal role models or family of origin.</p>
+                            <p><strong>Key Points:</strong> Positive relationships provide guidance and emotional support; conflicts may affect self-confidence.</p>
+                            <p><strong>Nursing Role:</strong> Assess family dynamics; offer counseling or support groups if needed.</p>
+                        </div>
+                        <div class="bg-slate-50 p-5 rounded-xl border-l-8 border-maternal">
+                            <h3 class="font-black text-xl text-maternal-dark">5️⃣ Preparation for Labor 🏥🤱</h3>
+                            <p><strong>Definition:</strong> Psychological and practical readiness for childbirth.</p>
+                            <p><strong>Components:</strong> Knowledge of labor stages, pain management techniques, birth plan.</p>
+                            <p><strong>Nursing Role:</strong> Teach labor coping strategies (breathing, relaxation); discuss pain relief options.</p>
+                        </div>
+                        <div class="bg-slate-50 p-5 rounded-xl border-l-8 border-maternal">
+                            <h3 class="font-black text-xl text-maternal-dark">6️⃣ Sense of Control in Labor ✊</h3>
+                            <p><strong>Definition:</strong> Feeling empowered to make choices during childbirth.</p>
+                            <p><strong>Key Points:</strong> Active participation increases satisfaction; includes consent for interventions, positioning.</p>
+                            <p><strong>Nursing Role:</strong> Encourage mother to express preferences; support autonomy while ensuring safety.</p>
+                        </div>
+                        <div class="bg-slate-50 p-5 rounded-xl border-l-8 border-maternal">
+                            <h3 class="font-black text-xl text-maternal-dark">7️⃣ Self-Esteem & Well-Being in Labor 🌟</h3>
+                            <p><strong>Definition:</strong> Confidence in one's abilities and emotional health during pregnancy and birth.</p>
+                            <p><strong>Importance:</strong> Supports coping with labor stress; promotes positive postpartum adaptation.</p>
+                            <p><strong>Nursing Role:</strong> Provide reassurance and positive reinforcement; encourage relaxation and mental health support.</p>
+                        </div>
+                    </div>
+                    <button onclick="openQuiz('dimensions')" class="mt-8 w-full bg-slate-800 text-white font-black py-4 rounded-xl">Take Quiz to Unlock Next Section</button>
+                </div>
+            </section>
+
+            <!-- Nursing Role Section -->
+            <section id="nursing" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-maternal pb-3"><i class="fa-solid fa-user-nurse text-maternal mr-4"></i> Nursing Role & Supportive Care</h2>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-pink-50 p-5 rounded-xl">
+                            <h3 class="font-bold text-maternal-dark">Assessment Strategies</h3>
+                            <ul class="list-disc pl-5 mt-2 space-y-1">
+                                <li>Ask open-ended questions about feelings toward pregnancy.</li>
+                                <li>Assess support system (partner, family, friends).</li>
+                                <li>Identify fears regarding labor, parenting, or body image.</li>
+                                <li>Evaluate coping mechanisms and stress levels.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-purple-50 p-5 rounded-xl">
+                            <h3 class="font-bold text-maternal-dark">Nursing Interventions</h3>
+                            <ul class="list-disc pl-5 mt-2 space-y-1">
+                                <li>Provide anticipatory guidance for each trimester.</li>
+                                <li>Facilitate partner involvement in prenatal care.</li>
+                                <li>Refer to childbirth education classes and support groups.</li>
+                                <li>Encourage verbalization of concerns without judgment.</li>
+                                <li>Promote self-care and realistic expectations.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="bg-amber-50 mt-6 p-4 rounded-xl border-l-4 border-amber-400">
+                        <p class="font-bold"><i class="fa-regular fa-lightbulb"></i> Key Insight:</p>
+                        <p>Maternal development is not automatic; it requires emotional work, social support, and healthcare guidance. Nurses serve as facilitators of healthy psychological transition to motherhood.</p>
+                    </div>
+                    <button onclick="openQuiz('nursing')" class="mt-8 w-full bg-slate-800 text-white font-black py-4 rounded-xl">Take Quiz to Unlock Next Section</button>
+                </div>
+            </section>
+
+            <!-- Mnemonics & Summary -->
+            <section id="mnemonics" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-maternal pb-3"><i class="fa-solid fa-brain text-maternal mr-4"></i> Mnemonics & Summary Table</h2>
+                    <div class="overflow-x-auto rounded-xl border">
+                        <table class="w-full text-sm md:text-base">
+                            <thead class="bg-maternal text-white"><tr><th class="p-3">Dimension</th><th class="p-3">Key Points</th><th class="p-3">Nursing Role</th></tr></thead>
+                            <tbody class="divide-y">
+                                <tr><td class="p-3 font-bold">Acceptance 🤰</td><td class="reveal-text">Emotional acknowledgment, bonding</td><td>Encourage expression, provide info</td></tr>
+                                <tr class="bg-slate-50"><td class="p-3 font-bold">Motivation 📚</td><td class="reveal-text">Learning infant care, readiness</td><td>Educate, promote self-care</td></tr>
+                                <tr><td class="p-3 font-bold">Partner 💑</td><td class="reveal-text">Support, communication</td><td>Encourage partner involvement</td></tr>
+                                <tr class="bg-slate-50"><td class="p-3 font-bold">Own Mother 👩‍👧</td><td class="reveal-text">Guidance, emotional support</td><td>Assess dynamics, counseling</td></tr>
+                                <tr><td class="p-3 font-bold">Labor Prep 🏥</td><td class="reveal-text">Knowledge, pain management, plan</td><td>Teach strategies, discuss options</td></tr>
+                                <tr class="bg-slate-50"><td class="p-3 font-bold">Sense of Control ✊</td><td class="reveal-text">Autonomy, decision-making</td><td>Support informed choices</td></tr>
+                                <tr><td class="p-3 font-bold">Self-Esteem 🌟</td><td class="reveal-text">Confidence, emotional health</td><td>Reassure, mental health support</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mt-6 bg-indigo-50 p-4 rounded-xl">
+                        <p><strong class="text-indigo-800">🧠 Mnemonic "A MAP 4 LESS"</strong> → Acceptance, Motivation, Ability (partner), Preparation (own mother), Labor prep, Empowerment (control), Self-esteem, Support (nursing).</p>
+                    </div>
+                    <button onclick="openQuiz('mnemonics')" class="mt-8 w-full bg-slate-800 text-white font-black py-4 rounded-xl">Take Quiz to Unlock Final Exam</button>
+                </div>
+            </section>
+
+            <!-- Final Exam Section -->
+            <section id="final_quiz_sec" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8 text-center min-h-[60vh] flex flex-col justify-center items-center">
+                    <i class="fa-solid fa-graduation-cap text-8xl text-amber-500 mb-6"></i>
+                    <h2 class="text-4xl font-black text-slate-800 mb-4">Final Exam: Dimensions of Maternal Development</h2>
+                    <p class="text-lg text-slate-600 mb-8 max-w-2xl">Test your mastery of the 7 dimensions, nursing roles, and maternal adaptation. 20 questions – need 75% to pass.</p>
+                    <button onclick="openQuiz('final_quiz')" class="w-full max-w-md bg-slate-800 text-white font-black py-4 rounded-xl shadow-md hover:bg-slate-900 transition-colors text-xl">Start Final Exam</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Quiz Modal -->
+    <div id="quiz-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl p-6 md:p-8 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeQuiz()" class="absolute top-4 right-4 text-slate-400 hover:text-red-500"><i class="fa-solid fa-xmark text-2xl"></i></button>
+            <h2 id="quiz-title" class="text-3xl font-black text-slate-800 mb-2"></h2>
+            <p class="text-slate-600 mb-6 font-medium border-b pb-4">Score ≥75% to unlock next section or pass.</p>
+            <div id="quiz-questions-container" class="space-y-4"></div>
+            <button id="quiz-submit-btn" onclick="submitQuiz()" class="mt-8 w-full bg-maternal text-white font-bold py-4 rounded-xl shadow-lg">Submit Answers</button>
+            <div id="quiz-result-container" class="hidden mt-6 p-4 rounded-xl bg-slate-100"></div>
+        </div>
+    </div>
+
+    <script>
+        let unlockedSections = ['home'];
+        // QUIZZES definitions
+        const quizzes = {
+            dimensions: { title: "The 7 Dimensions", next: "nursing", questions: [
+                { q: "Which dimension involves emotional acknowledgment of being pregnant?", options: ["Acceptance of the pregnancy", "Preparation for labor", "Self-esteem", "Motivation for motherhood"], ans: 0 },
+                { q: "A mother who attends prenatal classes and plans for newborn care is demonstrating:", options: ["Sense of control", "Motivation & preparation", "Relationship with partner", "Acceptance"], ans: 1 },
+                { q: "Encouraging partner attendance during prenatal visits primarily supports which dimension?", options: ["Relationship with own mother", "Relationship with husband/partner", "Self-esteem", "Preparation for labor"], ans: 1 },
+                { q: "A positive relationship with the client’s own mother can provide:", options: ["Financial support only", "Guidance and emotional support", "Medical advice", "Childcare only"], ans: 1 },
+                { q: "Preparation for labor includes all EXCEPT:", options: ["Knowledge of labor stages", "Pain management techniques", "Developing a birth plan", "Avoiding all prenatal education"], ans: 3 },
+                { q: "Sense of control in labor is best described as:", options: ["Following all provider orders without question", "Feeling empowered to make choices during childbirth", "Having no pain", "Delivering without any interventions"], ans: 1 },
+                { q: "Which nursing intervention promotes maternal self-esteem in labor?", options: ["Criticizing her coping efforts", "Providing reassurance and positive reinforcement", "Ignoring her preferences", "Focusing only on fetal monitoring"], ans: 1 },
+                { q: "Maternal-fetal bonding is enhanced by:", options: ["Acceptance of the pregnancy", "Avoiding ultrasound", "Delaying quickening", "None of the above"], ans: 0 },
+                { q: "A mother who says 'I'm not sure I can handle labor' is expressing difficulty with which dimension?", options: ["Self-esteem & well-being", "Motivation", "Relationship with partner", "Acceptance"], ans: 0 },
+                { q: "The nurse should assess family dynamics primarily for which dimension?", options: ["Relationship with her own mother", "Preparation for labor", "Sense of control", "Motivation"], ans: 0 }
+            ]},
+            nursing: { title: "Nursing Role & Support", next: "mnemonics", questions: [
+                { q: "What is the first step in assessing maternal development?", options: ["Ordering lab tests", "Asking open-ended questions about feelings", "Performing a pelvic exam", "Recommending cesarean"], ans: 1 },
+                { q: "Which intervention supports partner involvement?", options: ["Excluding partner from visits", "Encouraging shared decision-making and attendance", "Prescribing sedatives", "Isolating the mother"], ans: 1 },
+                { q: "Anticipatory guidance should be provided:", options: ["Only in third trimester", "Throughout pregnancy based on stage", "Only after complications", "Once postpartum"], ans: 1 },
+                { q: "Referring a pregnant woman to a support group addresses which nursing role?", options: ["Physical assessment", "Emotional and social support", "Medication administration", "Surgical preparation"], ans: 1 },
+                { q: "A mother verbalizing fear of losing her identity after birth relates to:", options: ["Self-esteem dimension", "Nutrition", "Hydramnios", "Placental function"], ans: 0 },
+                { q: "Nursing care for a primigravida with low partner support should include:", options: ["Encouraging alternative support systems (family, friends)", "Telling her to accept the situation", "Prescribing antidepressants", "Discharging early"], ans: 0 },
+                { q: "To promote sense of control in labor, the nurse should:", options: ["Make all decisions for the patient", "Support informed choices and birth plan preferences", "Avoid discussing options", "Encourage supine position only"], ans: 1 },
+                { q: "Teaching relaxation and breathing techniques is part of which dimension's nursing role?", options: ["Preparation for labor", "Acceptance", "Relationship with partner", "Self-esteem"], ans: 0 },
+                { q: "A mother who feels guilty about not having a 'perfect' birth may need support in:", options: ["Self-esteem and well-being", "Motivation", "Labor preparation", "Partner relationship"], ans: 0 },
+                { q: "The nurse should assess the mother’s relationship with her own mother to:", options: ["Identify potential role models or conflicts", "Determine financial status", "Evaluate physical health", "Plan for episiotomy"], ans: 0 }
+            ]},
+            mnemonics: { title: "Mnemonics & Review", next: "final_quiz_sec", questions: [
+                { q: "The mnemonic 'A MAP 4 LESS' includes all EXCEPT:", options: ["Acceptance", "Motivation", "Preparation", "Glucose tolerance"], ans: 3 },
+                { q: "Which dimension involves the mother's feeling of empowerment during childbirth?", options: ["Sense of control", "Acceptance", "Relationship with own mother", "Motivation"], ans: 0 },
+                { q: "According to the summary table, which dimension focuses on 'autonomy and decision-making'?", options: ["Sense of control", "Preparation for labor", "Self-esteem", "Acceptance"], ans: 0 },
+                { q: "True or false: Maternal development occurs automatically without external support.", options: ["True", "False", "Only in multiparas", "Only in adolescents"], ans: 1 },
+                { q: "Which nursing action is most important for the dimension 'Self-Esteem & Well-Being'?", options: ["Providing reassurance and positive reinforcement", "Performing a pelvic exam", "Ordering a glucose test", "Limiting fluid intake"], ans: 0 },
+                { q: "The dimension 'Motivation & Preparation for Motherhood' includes:", options: ["Learning newborn care", "Ignoring prenatal classes", "Avoiding breastfeeding education", "Delaying pediatrician selection"], ans: 0 },
+                { q: "Which of the following is NOT one of the 7 dimensions?", options: ["Relationship with husband/partner", "Cord blood banking", "Acceptance of the pregnancy", "Preparation for labor"], ans: 1 },
+                { q: "The nurse can promote a positive relationship with the mother's own mother by:", options: ["Encouraging open communication and assessing family dynamics", "Advising separation", "Discouraging visits", "Prescribing medication"], ans: 0 },
+                { q: "A birth plan is a tool used in which dimension?", options: ["Preparation for labor", "Acceptance", "Motivation", "Self-esteem"], ans: 0 },
+                { q: "Successful adaptation to all dimensions leads to:", options: ["Positive maternal identity and postpartum adjustment", "Increased risk of PPD", "Longer labor", "Higher cesarean rate"], ans: 0 }
+            ]},
+            final_quiz: { title: "Final Exam: Maternal Development (20 Items)", next: null, questions: [
+                { q: "What is the average weight gain recommendation for a normal BMI pregnancy?", options: ["10-20 lb", "25-35 lb", "35-45 lb", "15-25 lb"], ans: 1 },  // mixed but covers general pregnancy knowledge
+                { q: "Which dimension is most directly enhanced by the mother feeling fetal movement (quickening)?", options: ["Acceptance of the baby (part of acceptance)", "Self-esteem", "Preparation for labor", "Relationship with partner"], ans: 0 },
+                { q: "A pregnant woman who frequently asks 'Will I be a good mother?' is struggling with which dimension?", options: ["Self-esteem & well-being", "Motivation", "Acceptance", "Sense of control"], ans: 0 },
+                { q: "Involving the father in prenatal visits primarily supports:", options: ["Relationship with husband/partner", "Preparation for labor", "Acceptance", "Self-esteem"], ans: 0 },
+                { q: "The nurse should refer a mother who has unresolved conflict with her own mother to:", options: ["Counseling or support groups", "Surgeon", "Radiology", "Pharmacy"], ans: 0 },
+                { q: "Which dimension includes learning about epidural anesthesia and breathing techniques?", options: ["Preparation for labor", "Acceptance", "Motivation", "Sense of control"], ans: 0 },
+                { q: "A mother who insists on laboring in a side-lying position is exercising:", options: ["Sense of control", "Acceptance", "Motivation", "Self-esteem"], ans: 0 },
+                { q: "Positive reinforcement from the nurse helps build:", options: ["Self-esteem and confidence", "Partner jealousy", "Fear of childbirth", "Dependence"], ans: 0 },
+                { q: "According to Rubin, the first psychological task of pregnancy is:", options: ["Accepting the pregnancy", "Preparing for labor", "Bonding with baby", "Nesting"], ans: 0 },
+                { q: "Which of the following is a sign of healthy maternal development?", options: ["Verbalizing ambivalence then moving to acceptance", "Refusing prenatal care", "Denying pregnancy at term", "Avoiding baby items"], ans: 0 },
+                { q: "The nurse notes a primigravida is anxious about labor pain. Which dimension should be prioritized?", options: ["Preparation for labor", "Acceptance", "Relationship with partner", "Self-esteem"], ans: 0 },
+                { q: "A grandmother who offers wisdom and childcare support positively influences which dimension?", options: ["Relationship with her own mother", "Motivation", "Sense of control", "Acceptance"], ans: 0 },
+                { q: "Which statement best describes 'Sense of Control'?", options: ["Patient makes informed decisions with provider guidance", "Provider dictates all actions", "Patient refuses all interventions", "Patient demands unnecessary procedures"], ans: 0 },
+                { q: "A woman with high self-esteem in pregnancy is more likely to:", options: ["Cope effectively with labor stress", "Develop postpartum psychosis", "Refuse breastfeeding", "Have preterm labor"], ans: 0 },
+                { q: "The dimension 'Motivation & Preparation' includes:", options: ["Selecting a pediatrician and planning postpartum support", "Ignoring birth education", "Avoiding exercise", "Skipping prenatal visits"], ans: 0 },
+                { q: "A mother who says 'I'm not sure I wanted this pregnancy' is likely in which phase?", options: ["Early acceptance with ambivalence", "Complete denial", "Postpartum depression", "Labor"], ans: 0 },
+                { q: "Which nursing action supports all 7 dimensions simultaneously?", options: ["Active listening and individualized care planning", "Routine vital signs only", "Restricting visitors", "Focusing only on physical exam"], ans: 0 },
+                { q: "True or false: The dimension 'Relationship with own mother' only applies if the mother is alive.", options: ["True", "False – internalized relationship matters", "Only for adolescents", "Only for first pregnancy"], ans: 1 },
+                { q: "A mother who reads books about newborn care is demonstrating:", options: ["Motivation & preparation", "Acceptance", "Sense of control", "Self-esteem"], ans: 0 },
+                { q: "What is the ultimate goal of addressing all dimensions?", options: ["Positive maternal role transition and family health", "Shortened hospital stay", "Increased cesarean rate", "Decreased breastfeeding"], ans: 0 }
+            ] }
+        };
+        // Ensure final_quiz has enough questions (already 20)
+        let currentQuiz = null;
+
+        function unlockFirstSection() { if(!unlockedSections.includes('dimensions')) { unlockedSections.push('dimensions'); updateSidebarUI(); } showSection('dimensions'); }
+        function showSection(sectionId) {
+            if (!unlockedSections.includes(sectionId) && sectionId !== 'home') { alert("Please pass the Active Recall Quiz at the bottom of the previous section to unlock this content."); return; }
+            document.querySelectorAll('.content-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(sectionId)?.classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(btn => { btn.classList.remove('bg-maternal-light','text-maternal-dark','border-r-4','border-maternal-dark'); btn.classList.add('text-slate-600'); });
+            const activeBtn = document.getElementById('btn-'+sectionId);
+            if(activeBtn) { activeBtn.classList.remove('text-slate-600'); activeBtn.classList.add('bg-maternal-light','text-maternal-dark','border-r-4','border-maternal-dark'); }
+            if(window.innerWidth < 768) document.getElementById('sidebar').classList.add('hidden');
+            document.querySelector('main').scrollTop = 0;
+        }
+        function updateSidebarUI() {
+            const sections = ['home','dimensions','nursing','mnemonics','final_quiz_sec'];
+            sections.forEach(sec => {
+                const btn = document.getElementById('btn-'+sec);
+                if(!btn) return;
+                const lockIcon = btn.querySelector('.fa-lock'), mainIcon = btn.querySelector('.nav-icon');
+                if(unlockedSections.includes(sec) || sec==='home') { btn.classList.remove('locked-section'); if(lockIcon) lockIcon.classList.add('hidden'); if(mainIcon) mainIcon.classList.remove('hidden'); }
+                else { btn.classList.add('locked-section'); if(lockIcon) lockIcon.classList.remove('hidden'); if(mainIcon) mainIcon.classList.add('hidden'); }
+            });
+        }
+        function openQuiz(sectionId) {
+            currentQuiz = sectionId;
+            const qd = quizzes[sectionId];
+            if(!qd) return;
+            document.getElementById('quiz-title').innerText = qd.title;
+            const container = document.getElementById('quiz-questions-container');
+            container.innerHTML = '';
+            qd.questions.forEach((q, idx) => {
+                let html = `<div class="bg-slate-50 p-4 rounded-xl mb-4"><p class="font-bold mb-3">${idx+1}. ${q.q}</p><div class="space-y-2">`;
+                q.options.forEach((opt, oi) => {
+                    html += `<label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-white cursor-pointer"><input type="radio" name="q${idx}" value="${oi}" class="form-radio text-maternal"><span>${opt}</span></label>`;
+                });
+                html += `</div><div class="feedback-${idx} text-sm mt-2 hidden"></div></div>`;
+                container.innerHTML += html;
+            });
+            document.getElementById('quiz-submit-btn').classList.remove('hidden');
+            document.getElementById('quiz-result-container').classList.add('hidden');
+            document.getElementById('quiz-modal').classList.remove('hidden');
+        }
+        function closeQuiz() { document.getElementById('quiz-modal').classList.add('hidden'); }
+        function submitQuiz() {
+            const qd = quizzes[currentQuiz];
+            if(!qd) return;
+            let score = 0;
+            for(let i=0; i<qd.questions.length; i++) {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                if(selected && parseInt(selected.value) === qd.questions[i].ans) score++;
+                const feedbackDiv = document.querySelector(`.feedback-${i}`);
+                if(feedbackDiv) {
+                    feedbackDiv.classList.remove('hidden');
+                    const correctAnswerText = qd.questions[i].options[qd.questions[i].ans];
+                    if(selected && parseInt(selected.value) === qd.questions[i].ans) {
+                        feedbackDiv.innerHTML = `<span class="text-green-700"><i class="fa-solid fa-check-circle mr-1"></i> Correct!</span>`;
+                        feedbackDiv.parentElement?.classList.add('quiz-feedback-correct');
+                        feedbackDiv.parentElement?.classList.remove('quiz-feedback-wrong');
+                    } else {
+                        const selectedText = selected ? qd.questions[i].options[parseInt(selected.value)] : "No answer";
+                        feedbackDiv.innerHTML = `<span class="text-red-700"><i class="fa-solid fa-times-circle mr-1"></i> Incorrect. Correct: <strong>${correctAnswerText}</strong>. Your answer: ${selectedText}.</span>`;
+                        feedbackDiv.parentElement?.classList.add('quiz-feedback-wrong');
+                        feedbackDiv.parentElement?.classList.remove('quiz-feedback-correct');
+                    }
+                }
+            }
+            const percent = (score/qd.questions.length)*100;
+            const resultDiv = document.getElementById('quiz-result-container');
+            const btn = document.getElementById('quiz-submit-btn');
+            btn.classList.add('hidden');
+            resultDiv.classList.remove('hidden');
+            if(percent >= 75) {
+                if(currentQuiz === 'final_quiz') {
+                    resultDiv.innerHTML = `<div class="text-amber-500 text-6xl mb-4 text-center">🏆</div><h3 class="text-2xl font-black text-center">Excellent!</h3><p class="text-center">Score ${score}/${qd.questions.length} (${percent}%)</p><p class="mt-2 text-center text-green-700">You mastered the Dimensions of Maternal Development!</p><button onclick="closeQuiz()" class="mt-4 w-full bg-slate-800 text-white py-2 rounded-lg">Close</button>`;
+                    return;
+                }
+                if(qd.next && !unlockedSections.includes(qd.next)) { unlockedSections.push(qd.next); updateSidebarUI(); }
+                resultDiv.innerHTML = `<div class="text-green-600 text-5xl mb-4 text-center">✓</div><h3 class="text-2xl font-black text-center">Passed!</h3><p class="text-center">Score ${score}/${qd.questions.length} (${percent}%)</p><button onclick="closeQuiz(); showSection('${qd.next}')" class="mt-4 w-full bg-green-600 text-white py-2 rounded-lg">Unlock Next Section</button>`;
+            } else {
+                resultDiv.innerHTML = `<div class="text-red-500 text-5xl mb-4 text-center">✗</div><h3 class="text-2xl font-black text-center">Failed</h3><p class="text-center">Score ${score}/${qd.questions.length} (${percent}%) – need 75%.</p><button onclick="openQuiz('${currentQuiz}')" class="mt-4 w-full bg-slate-600 text-white py-2 rounded-lg">Try Again</button>`;
+            }
+        }
+        function toggleRecallMode() {
+            const active = !document.body.classList.contains('recall-mode');
+            const toggle = document.getElementById('recall-toggle'), knob = document.getElementById('recall-knob');
+            if(active) { document.body.classList.add('recall-mode'); toggle.classList.add('bg-maternal-dark'); knob.classList.add('translate-x-6'); }
+            else { document.body.classList.remove('recall-mode'); toggle.classList.remove('bg-maternal-dark'); knob.classList.remove('translate-x-6'); }
+        }
+        function toggleMobileMenu() { const s=document.getElementById('sidebar'); if(s.classList.contains('hidden')) s.classList.remove('hidden','flex','absolute','h-full','z-50'); else s.classList.add('hidden'); }
+        document.addEventListener('DOMContentLoaded', () => { updateSidebarUI(); document.querySelectorAll('.reveal-text').forEach(el => el.addEventListener('click', function(){ if(document.body.classList.contains('recall-mode')) this.classList.toggle('revealed'); })); });
+    </script>
+</body>
+</html>
